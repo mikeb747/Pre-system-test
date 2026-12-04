@@ -180,3 +180,11 @@ The scan and test routines use asynchronous I/O so that FTDI and COM-port
 timeouts do not block the WinForms interface. Simulation mode remains for
 interface development only; never use its results to qualify physical motion,
 interlocks, or laser safety.
+
+GitHub Actions runs the x86 Windows publish on every push and can also be
+started manually from the repository's **Actions** tab with **Build Windows
+desktop app** → **Run workflow**. Download the `inViaSystemTest-win-x86`
+artifact from the completed workflow run's summary. It contains the `.exe`,
+application files, and local configuration/data files. The target computer
+still requires the .NET 8 Windows Desktop Runtime (x86) and a compatible FTDI
+driver.
