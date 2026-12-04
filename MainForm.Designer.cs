@@ -6,7 +6,7 @@ public partial class MainForm
 {
     private System.ComponentModel.IContainer? components = null;
     private TableLayoutPanel rootLayout = null!;
-    private Label lblTitle = null!;
+    private GradientHeaderLabel lblTitle = null!;
     private Label lblConnection = null!;
     private ComboBox cboOperator = null!;
     private TextBox txtSerial = null!;
@@ -18,7 +18,7 @@ public partial class MainForm
     private Label lblColumns = null!;
     private DataGridView gridDevices = null!;
     private FlowLayoutPanel actionPanel = null!;
-    private Button btnTest = null!;
+    private GradientActionButton btnTest = null!;
     private Button btnAbsent = null!;
     private Button btnPause = null!;
     private Button btnBack = null!;
@@ -57,7 +57,7 @@ public partial class MainForm
     {
         components = new System.ComponentModel.Container();
         rootLayout = new TableLayoutPanel();
-        lblTitle = new Label();
+        lblTitle = new GradientHeaderLabel();
         lblConnection = new Label();
         cboOperator = new ComboBox();
         txtSerial = new TextBox();
@@ -69,7 +69,7 @@ public partial class MainForm
         lblColumns = new Label();
         gridDevices = new DataGridView();
         actionPanel = new FlowLayoutPanel();
-        btnTest = new Button();
+        btnTest = new GradientActionButton();
         btnAbsent = new Button();
         btnPause = new Button();
         btnBack = new Button();
@@ -129,10 +129,9 @@ public partial class MainForm
         //
         // lblTitle
         //
-        lblTitle.BackColor = Color.FromArgb(255, 128, 0);
         lblTitle.Dock = DockStyle.Fill;
         lblTitle.Font = new Font("Calibri", 20F, FontStyle.Bold);
-        lblTitle.Padding = new Padding(8, 3, 0, 0);
+        lblTitle.Padding = new Padding(18, 3, 0, 0);
         lblTitle.Text = "inVia system test";
         lblTitle.TextAlign = ContentAlignment.MiddleLeft;
         //
@@ -165,10 +164,10 @@ public partial class MainForm
         //
         // txtInstructions
         //
-        txtInstructions.BackColor = SystemColors.Window;
+        txtInstructions.BackColor = UiTheme.Surface;
         txtInstructions.Dock = DockStyle.Fill;
         txtInstructions.Font = new Font("Calibri", 12F);
-        txtInstructions.ForeColor = Color.FromArgb(0, 80, 160);
+        txtInstructions.ForeColor = UiTheme.Ink;
         txtInstructions.Multiline = true;
         txtInstructions.ReadOnly = true;
         txtInstructions.ScrollBars = ScrollBars.Vertical;
@@ -176,7 +175,7 @@ public partial class MainForm
         //
         // lblColumns
         //
-        lblColumns.BackColor = Color.WhiteSmoke;
+        lblColumns.BackColor = Color.FromArgb(238, 242, 249);
         lblColumns.Dock = DockStyle.Fill;
         lblColumns.Font = new Font("Calibri", 10F, FontStyle.Bold);
         lblColumns.Text = "Status                 Address     Firmware version       Description";
@@ -392,6 +391,11 @@ public partial class MainForm
         button.Text = text;
         button.Size = new Size(220, 36);
         button.TabIndex = tabIndex;
-        button.UseVisualStyleBackColor = true;
+        button.FlatStyle = FlatStyle.Flat;
+        button.FlatAppearance.BorderColor = Color.FromArgb(220, 226, 236);
+        button.FlatAppearance.BorderSize = 1;
+        button.BackColor = Color.White;
+        button.ForeColor = UiTheme.Ink;
+        button.Font = new Font("Calibri", 10F, FontStyle.Bold);
     }
 }

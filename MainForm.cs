@@ -32,6 +32,7 @@ public partial class MainForm : Form
     public MainForm()
     {
         InitializeComponent();
+        ApplyGoogleGradientTheme();
         Shown += MainForm_Shown;
         FormClosing += MainForm_FormClosing;
         btnStart.Click += BtnStart_Click;
@@ -45,6 +46,7 @@ public partial class MainForm : Form
         btnReadPodule.Click += BtnReadPodule_Click;
         btnSaveReport.Click += BtnSaveReport_Click;
         gridDevices.SelectionChanged += GridDevices_SelectionChanged;
+        gridDevices.CellFormatting += GridDevices_CellFormatting;
         KeyDown += MainForm_KeyDown;
         KeyUp += MainForm_KeyUp;
         interlockTimer.Tick += InterlockTimer_Tick;
@@ -53,6 +55,79 @@ public partial class MainForm : Form
             .Select(drive => drive.RootDirectory.FullName)
             .Cast<object>()
             .ToArray());
+    }
+
+    private void ApplyGoogleGradientTheme()
+    {
+        BackColor = UiTheme.Canvas;
+        ForeColor = UiTheme.Ink;
+        Font = new Font("Calibri", 10F);
+
+        rootLayout.BackColor = UiTheme.Canvas;
+        mainSplit.BackColor = UiTheme.Canvas;
+        scanLayout.BackColor = UiTheme.Canvas;
+        footerLayout.BackColor = UiTheme.Canvas;
+        actionPanel.BackColor = UiTheme.Canvas;
+        reportPanel.BackColor = UiTheme.Canvas;
+
+        txtInstructions.BorderStyle = BorderStyle.FixedSingle;
+        txtNotes.BorderStyle = BorderStyle.FixedSingle;
+        txtNotes.BackColor = UiTheme.Surface;
+        txtNotes.ForeColor = UiTheme.Ink;
+        txtSerial.BackColor = UiTheme.Surface;
+        cboOperator.BackColor = UiTheme.Surface;
+        cboDestination.BackColor = UiTheme.Surface;
+        lblColumns.ForeColor = UiTheme.MutedInk;
+        lblStatus.ForeColor = UiTheme.MutedInk;
+        lblConnection.ForeColor = UiTheme.MutedInk;
+
+        gridDevices.BorderStyle = BorderStyle.None;
+        gridDevices.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+        gridDevices.GridColor = Color.FromArgb(231, 235, 242);
+        gridDevices.BackgroundColor = UiTheme.Surface;
+        gridDevices.EnableHeadersVisualStyles = false;
+        gridDevices.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(238, 242, 249);
+        gridDevices.ColumnHeadersDefaultCellStyle.ForeColor = UiTheme.MutedInk;
+        gridDevices.ColumnHeadersDefaultCellStyle.Font = new Font("Calibri", 10F, FontStyle.Bold);
+        gridDevices.DefaultCellStyle.BackColor = UiTheme.Surface;
+        gridDevices.DefaultCellStyle.ForeColor = UiTheme.Ink;
+        gridDevices.DefaultCellStyle.SelectionBackColor = Color.FromArgb(224, 236, 255);
+        gridDevices.DefaultCellStyle.SelectionForeColor = UiTheme.Ink;
+        gridDevices.DefaultCellStyle.Padding = new Padding(5, 2, 5, 2);
+        gridDevices.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(249, 250, 253);
+        gridDevices.RowTemplate.Height = 30;
+
+        grpInterlock.ForeColor = UiTheme.Ink;
+        grpNotes.ForeColor = UiTheme.Ink;
+        foreach (var button in new[] { btnAbsent, btnPause, btnBack, btnYes, btnNo, btnNext, btnSaveReport, btnReadPodule, btnStart })
+        {
+            button.FlatStyle = FlatStyle.Flat;
+            button.FlatAppearance.BorderColor = Color.FromArgb(220, 226, 236);
+            button.FlatAppearance.BorderSize = 1;
+            button.BackColor = UiTheme.Surface;
+            button.ForeColor = UiTheme.Ink;
+            button.Font = new Font("Calibri", 10F, FontStyle.Bold);
+            button.Cursor = Cursors.Hand;
+        }
+
+        btnStart.BackColor = UiTheme.Blue;
+        btnStart.ForeColor = Color.White;
+        btnStart.FlatAppearance.BorderSize = 0;
+        btnSaveReport.BackColor = Color.FromArgb(232, 241, 255);
+        btnSaveReport.ForeColor = Color.FromArgb(35, 91, 180);
+        btnReadPodule.BackColor = Color.FromArgb(232, 247, 238);
+        btnReadPodule.ForeColor = Color.FromArgb(31, 120, 63);
+        btnYes.BackColor = Color.FromArgb(232, 247, 238);
+        btnYes.ForeColor = Color.FromArgb(31, 120, 63);
+        btnNo.BackColor = Color.FromArgb(254, 237, 235);
+        btnNo.ForeColor = Color.FromArgb(190, 48, 40);
+
+        foreach (var indicator in new[] { lblFop1, lblFop2, lblFop3, lblDoor, lblClass1, lblExternal, lblLaser, lblShutter })
+        {
+            indicator.BackColor = Color.FromArgb(241, 244, 249);
+            indicator.ForeColor = UiTheme.MutedInk;
+            indicator.FlatStyle = FlatStyle.Flat;
+        }
     }
 
     private async void MainForm_Shown(object? sender, EventArgs e)
@@ -983,8 +1058,9 @@ public partial class MainForm : Form
 
     private static void SetIndicator(Label label, bool active)
     {
-        label.BackColor = active ? Color.LightGreen : Color.Gainsboro;
-        label.ForeColor = active ? Color.DarkGreen : SystemColors.ControlText;
+        label.BackColor = active ? Color.FromArgb(220, 244, 228) : Color.FromArgb(241, 244, 249);
+        label.ForeColor = active ? Color.FromArgb(29, 112, 57) : UiTheme.MutedInk;
+        label.BorderStyle = BorderStyle.None;
     }
 
     private void MainForm_KeyDown(object? sender, KeyEventArgs e)
@@ -1021,6 +1097,24 @@ public partial class MainForm : Form
     {
         if (gridDevices.CurrentRow is not null)
             _selectedScanIndex = gridDevices.CurrentRow.Index;
+    }
+
+    private void GridDevices_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
+    {
+        var cellStyle = e.CellStyle;
+        if (e.RowIndex < 0 || cellStyle is null ||
+            gridDevices.Columns[e.ColumnIndex].Name != "Status" || e.Value is not string status)
+            return;
+
+        (cellStyle.ForeColor, cellStyle.BackColor) = status switch
+        {
+            "Passed" => (Color.FromArgb(29, 112, 57), Color.FromArgb(232, 247, 238)),
+            "Failed" => (Color.FromArgb(190, 48, 40), Color.FromArgb(254, 237, 235)),
+            "Absent" => (UiTheme.MutedInk, Color.FromArgb(241, 244, 249)),
+            _ => (Color.FromArgb(35, 91, 180), Color.FromArgb(232, 241, 255))
+        };
+        cellStyle.SelectionForeColor = cellStyle.ForeColor;
+        cellStyle.SelectionBackColor = cellStyle.BackColor;
     }
 
     private void RecordStep(string text, bool passed)
