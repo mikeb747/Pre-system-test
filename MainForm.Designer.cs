@@ -328,6 +328,8 @@ public partial class MainForm
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
         ClientSize = new Size(1020, 720);
+        // EndInit validates the splitter distance before the dock layout assigns its width.
+        mainSplit.Width = ClientSize.Width - rootLayout.Padding.Horizontal;
         Controls.Add(rootLayout);
         MinimumSize = new Size(900, 620);
         Name = "MainForm";
