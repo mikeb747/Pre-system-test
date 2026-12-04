@@ -75,8 +75,8 @@ firmware version is displayed in the scan list.
 
 ## Configuration and simulation
 
-`config.ini` contains the `simulation` and `skipshutter` options, the maximum
-`Addspan` address, the report destination, and the last operator ID. It also
+`config.ini` contains the `simulation`, `skipshutter`, and `style` options, the
+maximum `Addspan` address, the report destination, and the last operator ID. It also
 contains a `logging` flag, but the current project does not read that setting
 or write a separate communication/debug log; changing the flag has no effect.
 The HTML test report is generated independently. In the bundled configuration,
@@ -84,6 +84,11 @@ The HTML test report is generated independently. In the bundled configuration,
 Set `simulation=0` to use the USB controller. In hardware mode, the application
 tries `SEMSCA` and then `MSC20`; the main system-test workflow has no
 serial-port fallback.
+
+`style` selects the desktop appearance: `0` keeps the current design, `1`
+selects Google Material You, and `3` selects Google 2026 Gradient. The default
+is `0`; the cog button in the title bar opens the style settings, and choosing
+a style there saves it to `config.ini`.
 
 `skipshutter=0` is the default. Setting it to `1` skips the laser-shutter
 calibration/check at the start of the interlock test and runs the remaining

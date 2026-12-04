@@ -32,9 +32,10 @@ public partial class MainForm : Form
     public MainForm()
     {
         InitializeComponent();
-        ApplyGoogleGradientTheme();
+        ApplyTheme(ThemeStyle.Current);
         Shown += MainForm_Shown;
         FormClosing += MainForm_FormClosing;
+        btnSettings.Click += BtnSettings_Click;
         btnStart.Click += BtnStart_Click;
         btnTest.Click += BtnTest_Click;
         btnAbsent.Click += BtnAbsent_Click;
@@ -57,12 +58,17 @@ public partial class MainForm : Form
             .ToArray());
     }
 
-    private void ApplyGoogleGradientTheme()
+    private void ApplyTheme(ThemeStyle style)
     {
+        UiTheme.SetStyle(style);
         BackColor = UiTheme.Canvas;
         ForeColor = UiTheme.Ink;
-        Font = new Font("Calibri", 10F);
+        if (Font.Name != "Calibri" || Font.Size != 10F)
+            Font = new Font("Calibri", 10F);
 
+        titlePanel.BackColor = UiTheme.HeaderBackground;
+        lblTitle.ForeColor = UiTheme.HeaderText;
+        lblTitle.Invalidate();
         rootLayout.BackColor = UiTheme.Canvas;
         mainSplit.BackColor = UiTheme.Canvas;
         scanLayout.BackColor = UiTheme.Canvas;
@@ -77,24 +83,35 @@ public partial class MainForm : Form
         txtSerial.BackColor = UiTheme.Surface;
         cboOperator.BackColor = UiTheme.Surface;
         cboDestination.BackColor = UiTheme.Surface;
+        lblColumns.BackColor = UiTheme.GridHeader;
         lblColumns.ForeColor = UiTheme.MutedInk;
         lblStatus.ForeColor = UiTheme.MutedInk;
         lblConnection.ForeColor = UiTheme.MutedInk;
+        lblReportDestination.ForeColor = UiTheme.Ink;
+        lblChainStatus.ForeColor = UiTheme.Ink;
+        txtInstructions.ForeColor = UiTheme.Ink;
+        txtNotes.ForeColor = UiTheme.Ink;
+        txtSerial.ForeColor = UiTheme.Ink;
+        cboOperator.ForeColor = UiTheme.Ink;
+        cboDestination.ForeColor = UiTheme.Ink;
 
         gridDevices.BorderStyle = BorderStyle.None;
         gridDevices.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-        gridDevices.GridColor = Color.FromArgb(231, 235, 242);
+        gridDevices.GridColor = UiTheme.GridBorder;
         gridDevices.BackgroundColor = UiTheme.Surface;
         gridDevices.EnableHeadersVisualStyles = false;
-        gridDevices.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(238, 242, 249);
+        gridDevices.ColumnHeadersDefaultCellStyle.BackColor = UiTheme.GridHeader;
         gridDevices.ColumnHeadersDefaultCellStyle.ForeColor = UiTheme.MutedInk;
-        gridDevices.ColumnHeadersDefaultCellStyle.Font = new Font("Calibri", 10F, FontStyle.Bold);
+        if (gridDevices.ColumnHeadersDefaultCellStyle.Font.Name != "Calibri" ||
+            gridDevices.ColumnHeadersDefaultCellStyle.Font.Size != 10F ||
+            gridDevices.ColumnHeadersDefaultCellStyle.Font.Style != FontStyle.Bold)
+            gridDevices.ColumnHeadersDefaultCellStyle.Font = new Font("Calibri", 10F, FontStyle.Bold);
         gridDevices.DefaultCellStyle.BackColor = UiTheme.Surface;
         gridDevices.DefaultCellStyle.ForeColor = UiTheme.Ink;
-        gridDevices.DefaultCellStyle.SelectionBackColor = Color.FromArgb(224, 236, 255);
+        gridDevices.DefaultCellStyle.SelectionBackColor = UiTheme.SelectionSurface;
         gridDevices.DefaultCellStyle.SelectionForeColor = UiTheme.Ink;
         gridDevices.DefaultCellStyle.Padding = new Padding(5, 2, 5, 2);
-        gridDevices.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(249, 250, 253);
+        gridDevices.AlternatingRowsDefaultCellStyle.BackColor = UiTheme.GridAlternate;
         gridDevices.RowTemplate.Height = 30;
 
         grpInterlock.ForeColor = UiTheme.Ink;
@@ -102,31 +119,57 @@ public partial class MainForm : Form
         foreach (var button in new[] { btnAbsent, btnPause, btnBack, btnYes, btnNo, btnNext, btnSaveReport, btnReadPodule, btnStart })
         {
             button.FlatStyle = FlatStyle.Flat;
-            button.FlatAppearance.BorderColor = Color.FromArgb(220, 226, 236);
+            button.FlatAppearance.BorderColor = UiTheme.Border;
             button.FlatAppearance.BorderSize = 1;
             button.BackColor = UiTheme.Surface;
             button.ForeColor = UiTheme.Ink;
-            button.Font = new Font("Calibri", 10F, FontStyle.Bold);
+            if (button.Font.Name != "Calibri" || button.Font.Size != 10F || button.Font.Style != FontStyle.Bold)
+                button.Font = new Font("Calibri", 10F, FontStyle.Bold);
             button.Cursor = Cursors.Hand;
         }
 
+        btnSettings.BackColor = UiTheme.Surface;
+        btnSettings.ForeColor = UiTheme.Ink;
+        btnSettings.FlatAppearance.BorderSize = 0;
+        btnTest.Invalidate();
         btnStart.BackColor = UiTheme.Blue;
         btnStart.ForeColor = Color.White;
         btnStart.FlatAppearance.BorderSize = 0;
-        btnSaveReport.BackColor = Color.FromArgb(232, 241, 255);
-        btnSaveReport.ForeColor = Color.FromArgb(35, 91, 180);
-        btnReadPodule.BackColor = Color.FromArgb(232, 247, 238);
-        btnReadPodule.ForeColor = Color.FromArgb(31, 120, 63);
-        btnYes.BackColor = Color.FromArgb(232, 247, 238);
-        btnYes.ForeColor = Color.FromArgb(31, 120, 63);
-        btnNo.BackColor = Color.FromArgb(254, 237, 235);
-        btnNo.ForeColor = Color.FromArgb(190, 48, 40);
+        btnSaveReport.BackColor = UiTheme.PrimarySurface;
+        btnSaveReport.ForeColor = UiTheme.PrimaryText;
+        btnReadPodule.BackColor = UiTheme.SuccessSurface;
+        btnReadPodule.ForeColor = UiTheme.Success;
+        btnYes.BackColor = UiTheme.SuccessSurface;
+        btnYes.ForeColor = UiTheme.Success;
+        btnNo.BackColor = UiTheme.ErrorSurface;
+        btnNo.ForeColor = UiTheme.Error;
 
         foreach (var indicator in new[] { lblFop1, lblFop2, lblFop3, lblDoor, lblClass1, lblExternal, lblLaser, lblShutter })
         {
-            indicator.BackColor = Color.FromArgb(241, 244, 249);
+            indicator.BackColor = UiTheme.IndicatorSurface;
             indicator.ForeColor = UiTheme.MutedInk;
             indicator.FlatStyle = FlatStyle.Flat;
+        }
+    }
+
+    private void BtnSettings_Click(object? sender, EventArgs e)
+    {
+        if (!_configLoaded)
+            return;
+
+        using var settings = new ThemeSettingsForm(UiTheme.Style);
+        if (settings.ShowDialog(this) != DialogResult.OK || settings.SelectedStyle == UiTheme.Style)
+            return;
+
+        try
+        {
+            _config.SaveStyle(settings.SelectedStyle);
+            ApplyTheme(settings.SelectedStyle);
+        }
+        catch (Exception exception)
+        {
+            MessageBox.Show(this, exception.Message, "Unable to save theme settings",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -135,7 +178,9 @@ public partial class MainForm : Form
         try
         {
             _config = AppConfig.Load(_workingDirectory);
+            ApplyTheme(_config.Style);
             _configLoaded = true;
+            btnSettings.Enabled = true;
             btnReadPodule.Enabled = true;
             cboOperator.Items.AddRange(LoadOperators().Cast<object>().ToArray());
             cboOperator.Text = _config.LastOperator;
@@ -254,6 +299,10 @@ public partial class MainForm : Form
             btnTest.Enabled = true;
             btnAbsent.Enabled = true;
             btnPause.Enabled = true;
+            btnTest.Visible = true;
+            btnAbsent.Visible = true;
+            btnPause.Visible = true;
+            UpdatePauseButtonText();
             if (gridDevices.Rows.Count > 0)
                 gridDevices.Rows[0].Selected = true;
         }
@@ -927,13 +976,18 @@ public partial class MainForm : Form
     {
         if (_paused)
         {
-            FinishReport(aborted: false);
+            FinishReport(aborted: HasUntestedDevices());
             return;
         }
         if (_testRunning || _scanRunning)
         {
             btnPause.Enabled = false;
             _operationCancellation?.Cancel();
+            return;
+        }
+        if (!HasUntestedDevices())
+        {
+            FinishReport(aborted: false);
             return;
         }
         SetPaused();
@@ -943,7 +997,7 @@ public partial class MainForm : Form
     {
         _paused = false;
         btnBack.Visible = false;
-        btnPause.Text = "Pause";
+        UpdatePauseButtonText();
         btnPause.Enabled = true;
         btnTest.Enabled = true;
         btnAbsent.Enabled = true;
@@ -1058,8 +1112,8 @@ public partial class MainForm : Form
 
     private static void SetIndicator(Label label, bool active)
     {
-        label.BackColor = active ? Color.FromArgb(220, 244, 228) : Color.FromArgb(241, 244, 249);
-        label.ForeColor = active ? Color.FromArgb(29, 112, 57) : UiTheme.MutedInk;
+        label.BackColor = active ? UiTheme.ActiveIndicatorSurface : UiTheme.IndicatorSurface;
+        label.ForeColor = active ? UiTheme.Success : UiTheme.MutedInk;
         label.BorderStyle = BorderStyle.None;
     }
 
@@ -1108,10 +1162,10 @@ public partial class MainForm : Form
 
         (cellStyle.ForeColor, cellStyle.BackColor) = status switch
         {
-            "Passed" => (Color.FromArgb(29, 112, 57), Color.FromArgb(232, 247, 238)),
-            "Failed" => (Color.FromArgb(190, 48, 40), Color.FromArgb(254, 237, 235)),
-            "Absent" => (UiTheme.MutedInk, Color.FromArgb(241, 244, 249)),
-            _ => (Color.FromArgb(35, 91, 180), Color.FromArgb(232, 241, 255))
+            "Passed" => (UiTheme.Success, UiTheme.SuccessSurface),
+            "Failed" => (UiTheme.Error, UiTheme.ErrorSurface),
+            "Absent" => (UiTheme.MutedInk, UiTheme.IndicatorSurface),
+            _ => (UiTheme.PrimaryText, UiTheme.PrimarySurface)
         };
         cellStyle.SelectionForeColor = cellStyle.ForeColor;
         cellStyle.SelectionBackColor = cellStyle.BackColor;
@@ -1146,6 +1200,16 @@ public partial class MainForm : Form
         var index = _devices.IndexOf(device);
         if (index >= 0 && index < gridDevices.Rows.Count)
             gridDevices.Rows[index].Cells["Status"].Value = StatusText(status);
+        UpdatePauseButtonText();
+    }
+
+    private bool HasUntestedDevices() =>
+        _devices.Any(device => device.Status == TestStatus.Untested);
+
+    private void UpdatePauseButtonText()
+    {
+        if (!_paused && !_reportFinished)
+            btnPause.Text = HasUntestedDevices() ? "Pause" : "Stop";
     }
 
     private void MoveSelectionForward()
@@ -1157,6 +1221,14 @@ public partial class MainForm : Form
         gridDevices.Rows[next].Selected = true;
         gridDevices.CurrentCell = gridDevices.Rows[next].Cells["Address"];
         _selectedScanIndex = next;
+        var visibleRows = gridDevices.DisplayedRowCount(false);
+        if (visibleRows == 0)
+            return;
+
+        var lastFirstRow = Math.Max(0, gridDevices.Rows.Count - visibleRows);
+        var firstRow = Math.Clamp(next - visibleRows / 2, 0, lastFirstRow);
+        if (gridDevices.FirstDisplayedScrollingRowIndex != firstRow)
+            gridDevices.FirstDisplayedScrollingRowIndex = firstRow;
     }
 
     private void SetPaused()
@@ -1182,7 +1254,12 @@ public partial class MainForm : Form
         btnBack.Visible = false;
         btnTest.Enabled = false;
         btnAbsent.Enabled = false;
+        btnTest.Visible = false;
+        btnAbsent.Visible = false;
+        lblReportDestination.Visible = true;
+        cboDestination.Visible = true;
         btnSaveReport.Enabled = true;
+        btnSaveReport.Visible = true;
         lblStatus.Text = _report.ReportPath is null
             ? "Report complete."
             : $"Report saved locally: {_report.ReportPath}";

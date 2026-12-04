@@ -6,7 +6,9 @@ public partial class MainForm
 {
     private System.ComponentModel.IContainer? components = null;
     private TableLayoutPanel rootLayout = null!;
+    private Panel titlePanel = null!;
     private GradientHeaderLabel lblTitle = null!;
+    private Button btnSettings = null!;
     private Label lblConnection = null!;
     private ComboBox cboOperator = null!;
     private TextBox txtSerial = null!;
@@ -40,6 +42,7 @@ public partial class MainForm
     private GroupBox grpNotes = null!;
     private TextBox txtNotes = null!;
     private FlowLayoutPanel reportPanel = null!;
+    private Label lblReportDestination = null!;
     private ComboBox cboDestination = null!;
     private Button btnSaveReport = null!;
     private ProgressBar progressScan = null!;
@@ -57,7 +60,9 @@ public partial class MainForm
     {
         components = new System.ComponentModel.Container();
         rootLayout = new TableLayoutPanel();
+        titlePanel = new Panel();
         lblTitle = new GradientHeaderLabel();
+        btnSettings = new Button();
         lblConnection = new Label();
         cboOperator = new ComboBox();
         txtSerial = new TextBox();
@@ -91,12 +96,14 @@ public partial class MainForm
         grpNotes = new GroupBox();
         txtNotes = new TextBox();
         reportPanel = new FlowLayoutPanel();
+        lblReportDestination = new Label();
         cboDestination = new ComboBox();
         btnSaveReport = new Button();
         progressScan = new ProgressBar();
         lblStatus = new Label();
         interlockTimer = new System.Windows.Forms.Timer(components);
         rootLayout.SuspendLayout();
+        titlePanel.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)mainSplit).BeginInit();
         mainSplit.Panel1.SuspendLayout();
         mainSplit.Panel2.SuspendLayout();
@@ -115,7 +122,7 @@ public partial class MainForm
         //
         rootLayout.ColumnCount = 1;
         rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        rootLayout.Controls.Add(lblTitle, 0, 0);
+        rootLayout.Controls.Add(titlePanel, 0, 0);
         rootLayout.Controls.Add(CreateInputPanel(), 0, 1);
         rootLayout.Controls.Add(mainSplit, 0, 2);
         rootLayout.Controls.Add(footerLayout, 0, 3);
@@ -129,11 +136,26 @@ public partial class MainForm
         //
         // lblTitle
         //
+        titlePanel.Controls.Add(lblTitle);
+        titlePanel.Controls.Add(btnSettings);
+        titlePanel.Dock = DockStyle.Fill;
         lblTitle.Dock = DockStyle.Fill;
         lblTitle.Font = new Font("Calibri", 20F, FontStyle.Bold);
-        lblTitle.Padding = new Padding(18, 3, 0, 0);
+        lblTitle.Padding = new Padding(18, 3, 54, 0);
         lblTitle.Text = "inVia system test";
         lblTitle.TextAlign = ContentAlignment.MiddleLeft;
+        btnSettings.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        btnSettings.AccessibleDescription = "Open theme and style settings";
+        btnSettings.AccessibleName = "Theme settings";
+        btnSettings.FlatStyle = FlatStyle.Flat;
+        btnSettings.Font = new Font("Segoe UI Symbol", 16F);
+        btnSettings.Location = new Point(936, 4);
+        btnSettings.Name = "btnSettings";
+        btnSettings.Size = new Size(40, 40);
+        btnSettings.TabIndex = 0;
+        btnSettings.Text = "⚙";
+        btnSettings.UseVisualStyleBackColor = false;
+        btnSettings.Enabled = false;
         //
         // mainSplit
         //
@@ -221,6 +243,9 @@ public partial class MainForm
         btnTest.Enabled = false;
         btnAbsent.Enabled = false;
         btnPause.Enabled = false;
+        btnTest.Visible = false;
+        btnAbsent.Visible = false;
+        btnPause.Visible = false;
         btnBack.Visible = false;
         btnYes.Visible = false;
         btnNo.Visible = false;
@@ -232,7 +257,7 @@ public partial class MainForm
         grpInterlock.Font = new Font("Calibri", 10F, FontStyle.Bold);
         grpInterlock.Margin = new Padding(3, 10, 3, 3);
         grpInterlock.Name = "grpInterlock";
-        grpInterlock.Size = new Size(230, 190);
+        grpInterlock.Size = new Size(230, 155);
         grpInterlock.Text = "Live interlock chain";
         //
         // interlockLayout
@@ -252,11 +277,11 @@ public partial class MainForm
         interlockLayout.SetColumnSpan(lblChainStatus, 2);
         interlockLayout.Dock = DockStyle.Fill;
         interlockLayout.RowCount = 5;
-        interlockLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 20F));
-        interlockLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 20F));
-        interlockLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 20F));
-        interlockLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 20F));
-        interlockLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 20F));
+        interlockLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 22F));
+        interlockLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 22F));
+        interlockLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 22F));
+        interlockLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 22F));
+        interlockLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
         interlockLayout.Padding = new Padding(8);
         lblChainStatus.Dock = DockStyle.Fill;
         lblChainStatus.Font = new Font("Calibri", 9F);
@@ -287,7 +312,7 @@ public partial class MainForm
         //
         // reportPanel
         //
-        reportPanel.Controls.Add(new Label { Text = "Report destination", AutoSize = true, Margin = new Padding(4, 8, 4, 2) });
+        reportPanel.Controls.Add(lblReportDestination);
         reportPanel.Controls.Add(cboDestination);
         reportPanel.Controls.Add(btnSaveReport);
         reportPanel.Controls.Add(btnReadPodule);
@@ -296,11 +321,17 @@ public partial class MainForm
         reportPanel.FlowDirection = FlowDirection.TopDown;
         reportPanel.Padding = new Padding(8, 4, 0, 0);
         reportPanel.WrapContents = false;
+        lblReportDestination.AutoSize = true;
+        lblReportDestination.Margin = new Padding(4, 8, 4, 2);
+        lblReportDestination.Text = "Report destination";
+        lblReportDestination.Visible = false;
         cboDestination.DropDownStyle = ComboBoxStyle.DropDown;
         cboDestination.Size = new Size(230, 26);
+        cboDestination.Visible = false;
         btnSaveReport.Text = "Save Report";
         btnSaveReport.Size = new Size(150, 30);
         btnSaveReport.Enabled = false;
+        btnSaveReport.Visible = false;
         btnReadPodule.Text = "Read Podule Mk";
         btnReadPodule.Size = new Size(150, 30);
         btnReadPodule.Enabled = false;
@@ -327,7 +358,7 @@ public partial class MainForm
         //
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(1020, 720);
+        ClientSize = new Size(1000, 680);
         // EndInit validates the splitter distance before the dock layout assigns its width.
         mainSplit.Width = ClientSize.Width - rootLayout.Padding.Horizontal;
         Controls.Add(rootLayout);
@@ -336,6 +367,7 @@ public partial class MainForm
         StartPosition = FormStartPosition.CenterScreen;
         Text = "inVia System Test";
         KeyPreview = true;
+        titlePanel.ResumeLayout(false);
         rootLayout.ResumeLayout(false);
         mainSplit.Panel1.ResumeLayout(false);
         mainSplit.Panel2.ResumeLayout(false);

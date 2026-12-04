@@ -17,6 +17,7 @@ internal sealed class AppConfig
 
     public bool Simulation => Read("options", "simulation", "0") == "1";
     public bool SkipShutter => Read("options", "skipshutter", "0") == "1";
+    public ThemeStyle Style => ParseStyle(Read("options", "style", "0"));
     public int AddressSpan
     {
         get
@@ -64,6 +65,18 @@ internal sealed class AppConfig
 
     public void SaveLastOperator(string operatorName) => Write("Operator", "Last", operatorName);
 
+    public void SaveStyle(ThemeStyle style)
+    {
+        var value = style switch
+        {
+            ThemeStyle.Current => "0",
+            ThemeStyle.MaterialYou => "1",
+            ThemeStyle.Google2026Gradient => "3",
+            _ => throw new ArgumentOutOfRangeException(nameof(style), style, "Unsupported theme style.")
+        };
+        Write("options", "style", value);
+    }
+
     public static string ReadLastOperator(string workingDirectory)
     {
         var path = Path.Combine(workingDirectory, "operator.csv");
@@ -99,6 +112,20 @@ internal sealed class AppConfig
 
     private string Read(string section, string key, string defaultValue) =>
         _values.TryGetValue((section.ToLowerInvariant(), key.ToLowerInvariant()), out var value) ? value : defaultValue;
+
+    private static ThemeStyle ParseStyle(string value)
+    {
+        if (!int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var style))
+            throw new InvalidDataException("config.ini [options] style must be 0, 1, or 3.");
+
+        return style switch
+        {
+            0 => ThemeStyle.Current,
+            1 => ThemeStyle.MaterialYou,
+            3 => ThemeStyle.Google2026Gradient,
+            _ => throw new InvalidDataException("config.ini [options] style must be 0, 1, or 3.")
+        };
+    }
 
     private void Write(string section, string key, string value)
     {
