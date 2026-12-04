@@ -146,3 +146,37 @@ Workflow actions, including **TEST**, **ABSENT**, **PAUSE**, **BACK**,
 - `FormSystemTest.frm` contains the application form and test logic.
 - `FTDI.bas` declares the FTDI USB driver interface; `modPublic.bas` contains
   shared startup and configuration helpers.
+
+## .NET 8 Windows Forms port
+
+The migrated desktop application is built from `inViaSystemTest.csproj`,
+`Program.cs`, `MainForm.cs`, and `MainForm.Designer.cs`. The hardware and
+configuration code is separated into `FtdiD2xx.cs`, `ControllerClient.cs`,
+`SerialPoduleClient.cs`, `AppConfig.cs`, `AddressCatalog.cs`,
+`DeviceAddress.cs`, and `ReportWriter.cs`.
+
+Build on Windows with the .NET 8 SDK:
+
+```powershell
+dotnet build .\inViaSystemTest.csproj -c Release
+dotnet publish .\inViaSystemTest.csproj -c Release -r win-x86 --self-contained false
+```
+
+The bundled `ftd2xx.dll` is 32-bit, so the application targets x86 and can run
+on 32-bit Windows or under WOW64 on 64-bit Windows. The target computer needs
+the .NET 8 Windows Desktop Runtime (x86), the compatible FTDI D2XX driver, and
+the application output folder's `ftd2xx.dll`. The `System.IO.Ports` dependency
+is restored by `dotnet build`/`dotnet publish`.
+
+Keep `config.ini`, `Addresses.csv`, `operator.csv`, and (where used)
+`RA802Addresses.csv` beside the executable. The default list is
+`Addresses.csv`; set `[options] addressfile=RA802Addresses.csv` to select the
+RA802 list explicitly. If `Addresses.csv` is absent, the RA802 file is used
+when present. Reports remain under `TestData\<serial number>` relative to the
+application working folder. The **Read Podule Mk** action uses
+`[options] port` and `[options] baud`, independently of the FTDI controller.
+
+The scan and test routines use asynchronous I/O so that FTDI and COM-port
+timeouts do not block the WinForms interface. Simulation mode remains for
+interface development only; never use its results to qualify physical motion,
+interlocks, or laser safety.
